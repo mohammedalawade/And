@@ -32,10 +32,15 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install buildozer 'cython==0.29.36'
 
-      - name: Install Android build tools required by python-for-android
+      - name: Prepare Android build tools for Buildozer
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          yes | sdkmanager --channel=3 "build-tools;38.0.0rc2" || true
+          yes | sdkmanager --channel=3 "build-tools;38.0.0-rc2" || true
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/build-tools"
+          SDK_TOOLS="$HOME/.buildozer/android/platform/android-sdk/build-tools"
+          if [ -d "$ANDROID_HOME/build-tools/38.0.0-rc2" ]; then
+            ln -sfn "$ANDROID_HOME/build-tools/38.0.0-rc2" "$SDK_TOOLS/38.0.0rc2"
+          fi
 
       - name: Build debug APK
         env:
