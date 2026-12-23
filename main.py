@@ -2,11 +2,8 @@
 """نسخة Android مستقلة لنظام سجل الأشخاص – المرحلة الأولى."""
 import os
 import sqlite3
-from kivy.config import Config
-
-# تضمين خط عربي داخل APK لمنع ظهور النصوص كمربعات على أجهزة Android.
+# خط عربي مضمّن داخل APK؛ يُمرّر مباشرة للعناصر لتفادي تعارض إعدادات Kivy على Android.
 FONT_PATH = os.path.join(os.path.dirname(__file__), "NotoKufiArabic-Regular.ttf")
-Config.set("kivy", "default_font", [FONT_PATH])
 
 from kivy.app import App
 from kivy.metrics import dp
@@ -40,7 +37,7 @@ FIELDS=[
 ]
 
 def make_button(caption, callback, color=(0.08, 0.38, 0.48, 1), height=dp(48)):
-    button = Button(text=rtl(caption), size_hint_y=None, height=height,
+    button = Button(text=rtl(caption), font_name=FONT_PATH, size_hint_y=None, height=height,
                     background_normal="", background_color=color,
                     color=(1, 1, 1, 1), font_size="16sp")
     button.bind(on_release=callback)
@@ -50,13 +47,13 @@ class HomeScreen(Screen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         layout = BoxLayout(orientation="vertical", padding=dp(12), spacing=dp(9))
-        layout.add_widget(Label(text=rtl("سجل الأشخاص"), size_hint_y=None,
+        layout.add_widget(Label(text=rtl("سجل الأشخاص"), font_name=FONT_PATH, size_hint_y=None,
                                 height=dp(55), font_size="24sp", bold=True,
                                 color=(0.08, 0.18, 0.29, 1)))
-        self.stats = Label(text="", size_hint_y=None, height=dp(34),
+        self.stats = Label(text="", font_name=FONT_PATH, size_hint_y=None, height=dp(34),
                            font_size="15sp", color=(0.08, 0.35, 0.42, 1))
         layout.add_widget(self.stats)
-        self.search = TextInput(hint_text=rtl("ابحث بالاسم أو الهوية أو الهاتف"),
+        self.search = TextInput(hint_text=rtl("ابحث بالاسم أو الهوية أو الهاتف"), font_name=FONT_PATH,
                                 multiline=False, size_hint_y=None, height=dp(48),
                                 halign="right", font_size="16sp")
         self.search.bind(text=lambda *_: self.refresh())
@@ -83,7 +80,7 @@ class HomeScreen(Screen):
         self.records.clear_widgets()
         for record_id, name, dob, identity, phone in rows:
             text = f"{name or 'بدون اسم'}\nالميلاد: {dob or '-'} | الهوية: {identity or '-'}\nالهاتف: {phone or '-'}"
-            item = Button(text=rtl(text), size_hint_y=None, height=dp(90),
+            item = Button(text=rtl(text), font_name=FONT_PATH, size_hint_y=None, height=dp(90),
                           halign="right", valign="middle", font_size="14sp",
                           background_normal="", background_color=(0.93, 0.96, 0.97, 1),
                           color=(0.10, 0.18, 0.24, 1))
@@ -105,7 +102,7 @@ class FormScreen(Screen):
         outer = BoxLayout(orientation="vertical", padding=dp(10), spacing=dp(7))
         top = BoxLayout(size_hint_y=None, height=dp(48), spacing=dp(8))
         top.add_widget(make_button("رجوع", self.go_home, (0.30, 0.36, 0.42, 1), dp(46)))
-        self.heading = Label(text=rtl("بيانات الشخص"), bold=True, font_size="19sp",
+        self.heading = Label(text=rtl("بيانات الشخص"), font_name=FONT_PATH, bold=True, font_size="19sp",
                              color=(0.08, 0.18, 0.29, 1))
         top.add_widget(self.heading)
         outer.add_widget(top)
@@ -130,11 +127,11 @@ class FormScreen(Screen):
         for field in FIELDS:
             row = BoxLayout(orientation="vertical", size_hint_y=None,
                             height=dp(76), spacing=dp(2))
-            label = Label(text=rtl(field), size_hint_y=None, height=dp(27),
+            label = Label(text=rtl(field), font_name=FONT_PATH, size_hint_y=None, height=dp(27),
                           halign="right", font_size="14sp",
                           color=(0.16, 0.25, 0.32, 1))
             label.bind(size=lambda w, *_: setattr(w, "text_size", (w.width, None)))
-            entry = TextInput(text=str(data.get(field) or ""), multiline=False,
+            entry = TextInput(text=str(data.get(field) or ""), font_name=FONT_PATH, multiline=False,
                               size_hint_y=None, height=dp(45), halign="right",
                               font_size="16sp")
             self.inputs[field] = entry
@@ -163,7 +160,7 @@ class FormScreen(Screen):
         self.go_home()
 
     def notify(self, message):
-        Popup(title=rtl("تنبيه"), content=Label(text=rtl(message)),
+        Popup(title=rtl("تنبيه"), content=Label(text=rtl(message), font_name=FONT_PATH),
               size_hint=(0.84, 0.30)).open()
 
     def go_home(self, *_):
