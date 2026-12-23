@@ -2,6 +2,12 @@
 """نسخة Android مستقلة لنظام سجل الأشخاص – المرحلة الأولى."""
 import os
 import sqlite3
+from kivy.config import Config
+
+# تضمين خط عربي داخل APK لمنع ظهور النصوص كمربعات على أجهزة Android.
+FONT_PATH = os.path.join(os.path.dirname(__file__), "NotoKufiArabic-Regular.ttf")
+Config.set("kivy", "default_font", [FONT_PATH])
+
 from kivy.app import App
 from kivy.metrics import dp
 from kivy.uix.screenmanager import ScreenManager, Screen
